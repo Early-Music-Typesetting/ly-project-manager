@@ -17,33 +17,37 @@
               (ice-9 regex))
 
 
-#(define (template:get filename)
-  "Return path to the file with template.
-   The template uses {{ }} moustache-like
-   notation for all replacable project data."
-  (let ((sep file-name-separator-string)
-        (dir (dirname (current-filename)))
-        (ext ".template.ily"))
-   (string-append dir sep filename ext)))
+#(define (template name)
+  "Return template named 'name' and return it as a string.
+   The template uses {{ }} moustache-like notation for all
+   replacable project data."
+
+  (define (get-path fn)
+   (let ((sep file-name-separator-string)
+         (dir (dirname (current-filename)))
+         (ext ".template.ily")) ;;;;;;
+    (string-append dir sep fn ext)))
+
+  (define (remove-comments str)
+   (regexp-substitute/global #f
+    "%%\\{\\{ [^\n]+\n" str
+    'pre "" 'post))
+
+  (define (resolve-moustache str)
+   (regexp-substitute/global #f
+    "\\{\\{([^\\}]{2,}+)\\}\\}" str
+    'pre (lambda (m) (eval-string (match:substring m 1))) 'post))
+
+  (resolve-moustache
+   (remove-comments
+    (call-with-input-file (get-path name) get-string-all)))
+
+)
 
 
-#(define (template:load filename)
-  "Return content of a template.
-   Also, removes commented-out lines
-   starting with '%%{{'."
-  (regexp-substitute/global #f "%%\\{\\{ [^\n]+\n"
-   (call-with-input-file (template:get filename) get-string-all)
-   'pre "" 'post))
 
 
-#(define (template:fill template-str)
-  "Replace template's moustache placeholders with computed values
-   of Guile directives (run from here)."
-  (regexp-substitute/global #f
-   "\\{\\{([^\\}]{2,}+)\\}\\}"
-   template-str 'pre
-   (lambda (m) (eval-string (match:substring m 1)))
-   'post))
+
 
 
 #(define (project:msg str)
@@ -62,9 +66,9 @@
 
 #(define (project:makefile templatename path)
   "Generate a file at 'path' from a named template."
-  (let ((template (template:load templatename))
+  (let ((temp (template templatename))
         (module-port (open-file path "a")))
-   (display (template:fill template) module-port)
+   (display temp module-port)
    (close module-port)))
 
 #(define (project:system cmd)
@@ -100,11 +104,11 @@
 
 
 #(define (project:init)
-  ; ;; Clean up (TO BE REMOVED)
-  ; (project:rmfile "package.epm.ily")
-  ; (project:rmfile ".early/index.ily")
-  ; (project:rmfile ".early/MODULE.ily")
-  ; (project:rmdir ".early")
+  ;; Clean up (TO BE REMOVED)
+  (project:rmfile "package.epm.ily")
+  (project:rmfile ".early/index.ily")
+  (project:rmfile ".early/MODULE.ily")
+  (project:rmdir ".early")
   ;; Initialize module project.
   (project:msg "Creating early module project...")
   (project:makefile "module-package" "package.epm.ily") ;; Editable by user.
@@ -113,7 +117,8 @@
   (project:makefile "module-package" ".early/MODULE.ily") ;; used later for publishing (e.g. checking the correct version).
 )
 
-#(unless (file-exists? ".early") (project:init))
+% #(unless (file-exists? ".early") (project:init))
+#(project:init)
 
 \include ".early/index.ily"
 
