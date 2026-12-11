@@ -109,7 +109,7 @@
   (project:msg "Creating early module project...")
   (project:makefile "module-package" "package.epm.ily") ;; Editable by user.
   (mkdir ".early")
-  (project:makefile "module" ".early/index.ily") ;; handling module-related process (e.g. publishing)
+  (project:makefile "index" ".early/index.ily") ;; handling module-related process (e.g. publishing)
   (project:makefile "module-package" ".early/MODULE.ily") ;; used later for publishing (e.g. checking the correct version).
 )
 
