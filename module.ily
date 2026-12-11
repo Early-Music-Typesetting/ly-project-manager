@@ -92,11 +92,11 @@
 
 
 #(define (project:init)
-  ;; Clean up (TO BE REMOVED)
-  (project:rmfile "package.epm.ily")
-  (project:rmfile ".early/index.ily")
-  (project:rmfile ".early/MODULE.ily")
-  (project:rmdir ".early")
+  ; ;; Clean up (TO BE REMOVED)
+  ; (project:rmfile "package.epm.ily")
+  ; (project:rmfile ".early/index.ily")
+  ; (project:rmfile ".early/MODULE.ily")
+  ; (project:rmdir ".early")
   ;; Initialize module project.
   (project:msg "Creating early module project...")
   (project:makefile "module-package" "package.epm.ily") ;; Editable by user.
@@ -105,6 +105,11 @@
   (project:makefile "module-package" ".early/MODULE.ily") ;; used later for publishing (e.g. checking the correct version).
 )
 
-#(project:init)
+#(begin
+  (unless (file-exists? ".early")
+   (project:init))
+  (when (project:compare-versions)
+   (project:publish))
+)
 
 \include ".early/index.ily"
