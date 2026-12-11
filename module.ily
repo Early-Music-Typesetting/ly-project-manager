@@ -75,6 +75,14 @@
    str))
 
 
+% #(define (project:version-current)
+%   "Get current version (stored in .early)."
+%   (display (assq-ref early:MODULE 'version)))
+%
+% #(define (project:compare-versions)
+%   (project:version-current))
+%
+
 #(define (git-config:get key)
   "Find git config info by name. Somewhat gimmicky.
    PROBLEM: stderr is not caught by port inside project:system."
@@ -105,11 +113,8 @@
   (project:makefile "module-package" ".early/MODULE.ily") ;; used later for publishing (e.g. checking the correct version).
 )
 
-#(begin
-  (unless (file-exists? ".early")
-   (project:init))
-  (when (project:compare-versions)
-   (project:publish))
-)
+#(unless (file-exists? ".early") (project:init))
 
 \include ".early/index.ily"
+
+% #(when (project:compare-versions) (project:publish))
