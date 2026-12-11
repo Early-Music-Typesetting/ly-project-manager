@@ -67,6 +67,20 @@
    (display (template:fill template) module-port)
    (close module-port)))
 
+#(define (project:system cmd)
+  "Perform a command and capture output."
+  (let* ((port (open-input-pipe cmd))
+         (str (get-string-all port)))
+   (close-pipe port)
+   str))
+
+
+#(define (git-config:get key)
+  "Find git config info by name. Somewhat gimmicky.
+   PROBLEM: stderr is not caught by port inside project:system."
+  (let ((str (project:system (string-append "git config --get " key))))
+   (regexp-substitute/global #f "\n"
+    (string-append "\"" str "\"") 'pre "" 'post)))
 
 % #(define (project:uuid)
 %   "Generate a unique ID string for the project."

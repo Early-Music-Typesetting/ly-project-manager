@@ -32,19 +32,19 @@ git init # Initiate git (if not done yet)
 ```
 EPM uses Git:
 * to derive information about the author and remote repos that are going to be included in the project's `config.epm.ily` file.
-* to enhance project publishing features via `lilypond early-project/publish.ly` script (TO DO: check?).
+* to enhance project publishing features via `lilypond early-project-manager/publish.ly` script (TO DO: check?).
 ### 3) Push to a remote repo of your choice *(optional)*
 > [!tip]
-> If done before `early-project` setup, information about your remote repo will be automatically added to `config.epm.ily` 
+> If done before `early-project-manager` setup, information about your remote repo will be automatically added to `config.epm.ily` 
 ### 4) Add this repo as submodule
 ```bash
 git submodule add ...
 ```
-### 5) Include `early-project`'s development kits in your project entry file.
+### 5) Include `early-project-manager`'s development kits in your project entry file.
 ```ly
 % my-entry-file.ly (inside `my-great-project` directory)
 \version "2.24.4"
-\include "early-project/module.ily"
+\include "early-project-manager/module.ily"
 % ... <-- other \include files go after.
 ```
 ### 6) Run your entry file normally.

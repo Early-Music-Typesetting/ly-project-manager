@@ -26,9 +26,10 @@
     (type . module)
     ;;
     ;; The main remote repository where this project is hosted.
+    ;; NOTE: currently, only git-based remote repos are supported.
     ;;
     (repository . ((type . git)
-                   (url . "")
+                   (url . {{(git-config:get "remote.origin.url")}})
                    (directory . "")))
     ;;
     ;; A URL to the project's homepage.
@@ -38,8 +39,8 @@
     ;;
     ;; A URL (and/or email) where bugs or issues can be reported.
     ;;
-    (bugs . ((url . "") ; "https://github.com/early/example#readme"
-             (email . ""))) ; "example@early.com"
+    (bugs . ((url . {{(regexp-substitute/global #f "[.]git" (git-config:get "remote.origin.url") 'pre "/issues" 'post)}})
+             (email . "")))
     ;;
     ;; A list of keywords describing the key concepts of the project.
     ;;
@@ -47,23 +48,23 @@
     ;;
     ;; The original author of the project.
     ;;
-    (author . ((name . "")
-               (email . "")
+    (author . ((name . {{(git-config:get "user.name")}})
+               (email . {{(git-config:get "user.email")}})
                (url . "")))
     ;;
     ;; A list of people who already contributed to the project.
     ;;
     (contributors . (
-     ((name . "")
-      (email . "")
+     ((name . {{(git-config:get "user.name")}})
+      (email . {{(git-config:get "user.email")}})
       (url . ""))
     ))
     ;;
     ;; A list of people actively maintaining the package.
     ;;
     (maintainers . (
-     ((name . "")
-      (email . "")
+     ((name . {{(git-config:get "user.name")}})
+      (email . {{(git-config:get "user.email")}})
       (url . ""))
     ))
     ;;
