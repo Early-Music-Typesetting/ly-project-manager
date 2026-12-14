@@ -1,16 +1,5 @@
 \version "2.24.4"
 
-%{
-
-    Add this line to your file entry
-
-    This script:
-    – creates `package.epm.ily` for user-tweakable metadata changes
-    – creates `.early` directory for keeping the epm-related routines.
-
-    After initialization, this script refers to the .early routines.
-
-%}
 
 #(use-modules (srfi srfi-19) ;; time
               (ice-9 pretty-print)
@@ -86,13 +75,13 @@
 #(define (project:parse-lock)
   "Parse content of lock as Scheme alist."
   (eval-string
-   (string-append "'" (call-with-input-file ".early/epn-lock.ily" get-string-all))))
+   (string-append "'" (call-with-input-file ".lypm-lock" get-string-all))))
 
 
 #(define (project:package->lock)
   "Convert package '.ily' file to lock's scheme object."
   (let ((header-props (headers-property-alist-chain (list $defaultheader)))
-        (port (open-file ".epm-lock" "w")))
+        (port (open-file ".lypm-lock" "w")))
    ; TO DO 1: throw when value is a procedure or object (that results in string <...>).
    ; TO DO 2: what if there are more headers? Now I simply use "car".
    (pretty-print (car header-props) port)
@@ -134,13 +123,13 @@
 
 #(define (project:update)
 
-  ;; If no epm-lock, make it.
-  (unless (file-exists? ".epm-lock")
+  ;; If no .lypm-lock, make it.
+  (unless (file-exists? ".lypm-lock")
    (project:package->lock))
 
   ;; Compare version numbers.
   ;; If everything is correct – publish.
-  (let* ((lock-curr-as-str (call-with-input-file ".epm-lock" get-string-all))
+  (let* ((lock-curr-as-str (call-with-input-file ".lypm-lock" get-string-all))
          (lock-curr (eval-string (string-append "'" lock-curr-as-str)))
          (version-curr (assq-ref lock-curr 'header:ly-project-version))
          (version-future (ly:modules-lookup (list $defaultheader) 'ly-project-version))
@@ -160,24 +149,24 @@
 
 
 % #(begin
-%   (project:rmfile "package.epm.ily")
-%   (project:rmfile ".epm-lock")
+%   (project:rmfile "package-lypm.ily")
+%   (project:rmfile ".lypm-lock")
 % )
 
-% Create package.epm.ily
+% Create package-lypm.ily
 % (or recreate it if project
 % is already initialized).
-#(unless (file-exists? "package.epm.ily")
+#(unless (file-exists? "package-lypm.ily")
   (cond
-   ((file-exists? ".epm-lock")
+   ((file-exists? ".lypm-lock")
     (project:msg "Recovering early module project...")
     (project:lock->package))
    (else
     (project:msg "Initializing early module project...")
-    (project:makefile "package.template.ily" "package.epm.ily"))))
+    (project:makefile "package.template.ily" "package-lypm.ily"))))
 
-\include "package.epm.ily"
+\include "package-lypm.ily"
 
 #(project:update)
 
-\include "package.epm.ily"
+\include "package-lypm.ily"
