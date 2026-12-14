@@ -134,7 +134,7 @@
 
 #(define (project:update)
 
-  ;; If no pm-lock, make it.
+  ;; If no epm-lock, make it.
   (unless (file-exists? ".epm-lock")
    (project:package->lock))
 
