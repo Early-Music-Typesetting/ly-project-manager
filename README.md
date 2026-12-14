@@ -1,5 +1,7 @@
 # 🌱 LilyPond Project Manager
 
+An (unofficial) manager aiding your LilyPond project versionining, remote repo and release publishing. 
+
 ## Requirements
 
 - `🪷LilyPond` >=2.24.4 
