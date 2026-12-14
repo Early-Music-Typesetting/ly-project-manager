@@ -59,11 +59,6 @@
    (delete-file path)))
 
 
-#(define (project:rmdir path)
-  (when (file-exists? path)
-   (rmdir path)))
-
-
 #(define (project:makefile templatename path)
   "Generate a file at 'path' from a named template."
   (let ((temp (template templatename))
@@ -97,7 +92,7 @@
 #(define (project:package->lock)
   "Convert package '.ily' file to lock's scheme object."
   (let ((header-props (headers-property-alist-chain (list $defaultheader)))
-        (port (open-file ".early/epm-lock.ily" "w")))
+        (port (open-file ".epm-lock" "w")))
    ; TO DO 1: throw when value is a procedure or object (that results in string <...>).
    ; TO DO 2: what if there are more headers? Now I simply use "car".
    (pretty-print (car header-props) port)
@@ -140,13 +135,12 @@
 #(define (project:update)
 
   ;; If no pm-lock, make it.
-  (unless (file-exists? ".early/epm-lock.ily")
-   (mkdir ".early")
+  (unless (file-exists? ".epm-lock")
    (project:package->lock))
 
   ;; Compare version numbers.
   ;; If everything is correct – publish.
-  (let* ((lock-curr-as-str (call-with-input-file ".early/epm-lock.ily" get-string-all))
+  (let* ((lock-curr-as-str (call-with-input-file ".epm-lock" get-string-all))
          (lock-curr (eval-string (string-append "'" lock-curr-as-str)))
          (version-curr (assq-ref lock-curr 'header:ly-project-version))
          (version-future (ly:modules-lookup (list $defaultheader) 'ly-project-version))
@@ -167,8 +161,7 @@
 
 % #(begin
 %   (project:rmfile "package.epm.ily")
-%   (project:rmfile ".early/epm-lock.ily")
-%   (project:rmdir ".early")
+%   (project:rmfile ".epm-lock")
 % )
 
 % Create package.epm.ily
@@ -176,7 +169,7 @@
 % is already initialized).
 #(unless (file-exists? "package.epm.ily")
   (cond
-   ((file-exists? ".early/epm-lock.ily")
+   ((file-exists? ".epm-lock")
     (project:msg "Recovering early module project...")
     (project:lock->package))
    (else
