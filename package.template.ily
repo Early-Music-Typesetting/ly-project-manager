@@ -5,7 +5,7 @@
         Output file properties
     %}
 
-    author = {{(git-config:get "user.name")}}
+    author = {{(lypm:git-config "user.name")}}
 
     subject = "LilyPond module."
     keywords = #'(ly-package)
@@ -37,7 +37,7 @@
     %   The main remote repository where this project is hosted.
     %   NOTE: currently, only git-based remote repos are supported.
     %
-    ly-project-repository = {{(git-config:get "remote.origin.url")}}
+    ly-project-repository = {{(lypm:git-config "remote.origin.url")}}
     %
     %  A URL (or other contact) where bugs or issues can be reported.
     %
@@ -54,5 +54,5 @@
     %
     %  How to contact the developer (e.g. via email).
     %
-    ly-project-contact = {{(git-config:get "user.email")}}
+    ly-project-contact = {{(lypm:git-config "user.email")}}
 }
