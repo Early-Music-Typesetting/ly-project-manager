@@ -49,8 +49,10 @@
 #(define (project:msg str)
   (display (string-append "\n🌱 " str)))
 
+
 #(define* (project:err #:rest strings)
   (ly:error (string-concatenate (append '("\n┌🥀─\n") strings '("\n└🥀─\n")))))
+
 
 #(define (project:rmfile path)
   (when (file-exists? path)
@@ -69,6 +71,7 @@
    (display temp module-port)
    (close module-port)))
 
+
 #(define (project:system cmd)
   "Perform a command and capture output."
   (let* ((port (open-input-pipe cmd))
@@ -76,13 +79,6 @@
    (close-pipe port)
    str))
 
-% #(define (project:version-current)
-%   "Get current version (stored in .early)."
-%   (display (assq-ref early:MODULE 'version)))
-%
-% #(define (project:compare-versions)
-%   (project:version-current))
-%
 
 #(define (git-config:get key)
   "Find git config info by name. Somewhat gimmicky.
@@ -91,13 +87,6 @@
    (regexp-substitute/global #f "\n"
     (string-append "\"" str "\"") 'pre "" 'post)))
 
-% #(define (project:uuid)
-%   "Generate a unique ID string for the project."
-%   (let ((time (gettimeofday)))
-%    (string-append
-%     (number->string (car time)) "-"
-%     (number->string (cdr time)) "-"
-%     (number->string (random 1000000000)))))
 
 #(define (project:parse-lock)
   "Parse content of lock as Scheme alist."
