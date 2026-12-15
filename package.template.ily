@@ -18,41 +18,41 @@
     %
     %   A (unique) name of the package.
     %
-    ly-project-name = "{{(basename (getcwd))}}"
+    lypm-name = "{{(basename (getcwd))}}"
     %
     %   A version of the package.
     %   ! increment it when publishing. !
     %
-    ly-project-version = "0.0.0"
+    lypm-version = "0.0.0"
     %
     %   A short description of the project.
     %
-    ly-project-description = "My awesome project."
+    lypm-description = "My awesome project."
     %
     %   Type of the project.
     %   ! can be: 'module' or 'project' !
     %
-    ly-project-type = "module"
+    lypm-type = "module"
     %
     %   The main remote repository where this project is hosted.
     %   NOTE: currently, only git-based remote repos are supported.
     %
-    ly-project-repository = {{(lypm:git-config "remote.origin.url")}}
+    lypm-repository = {{(lypm:git-config "remote.origin.url")}}
     %
     %  A URL (or other contact) where bugs or issues can be reported.
     %
-    ly-project-bugs = ""
+    lypm-bugs = ""
     %
     %   A URL to the project's homepage.
     %   Example: "https://github.com/early/example#readme"
     %
-    ly-project-homepage = ""
+    lypm-homepage = ""
     %
     %  URL with details for funding.
     %
-    ly-project-funding = ""
+    lypm-funding = ""
     %
     %  How to contact the developer (e.g. via email).
     %
-    ly-project-contact = {{(lypm:git-config "user.email")}}
+    lypm-contact = {{(lypm:git-config "user.email")}}
 }
