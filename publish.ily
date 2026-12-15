@@ -131,8 +131,8 @@
   ;; If everything is correct – publish.
   (let* ((lock-curr-as-str (call-with-input-file ".lypm-lock" get-string-all))
          (lock-curr (eval-string (string-append "'" lock-curr-as-str)))
-         (version-curr (assq-ref lock-curr 'header:ly-project-version))
-         (version-future (ly:modules-lookup (list $defaultheader) 'ly-project-version))
+         (version-curr (assq-ref lock-curr 'header:lypm-version))
+         (version-future (ly:modules-lookup (list $defaultheader) 'lypm-version))
          (publishable? (lypm:is-new-version? version-curr version-future)))
 
    ; (lypm:compare-versions)
