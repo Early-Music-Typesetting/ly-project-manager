@@ -1,6 +1,6 @@
 # 🌱 LilyPond Project Manager
 
-An (unofficial) manager aiding your LilyPond project versionining, remote repo and release publishing. 
+An (unofficial) manager aiding your LilyPond project versionining, publishing to remote repositories and distributing releases.
 
 ## Requirements
 

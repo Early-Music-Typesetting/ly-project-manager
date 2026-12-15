@@ -2,7 +2,7 @@
 \header {
 
     author = "Artur J. Dobija"
-    subject = "Utility for LilyPond projects' versioning and publishing"
+    subject = "Utility for LilyPond projects' versioning, publishing and distributing"
     keywords = #'(lilypond package-manager)
     creationDate = "Tue Dec 15 15:42:30+0100 2026"
 
@@ -20,7 +20,7 @@
     %
     %   A short description of the project.
     %
-    lypm-description = "Manager for project versioning and publishing written entirely in LilyPond."
+    lypm-description = "Manager for project versioning, publishing and distributing written entirely in LilyPond' Guile Scheme."
 
     %
     %   Type of the project.
