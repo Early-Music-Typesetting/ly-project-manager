@@ -7,7 +7,7 @@
 
     author = {{(lypm:git-config "user.name")}}
 
-    subject = "LilyPond module."
+    subject = "My LilyPond project."
     keywords = #'(lilypond)
     creationDate = "{{(date->string (current-date))}}"
 
