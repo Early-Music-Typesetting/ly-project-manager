@@ -84,7 +84,11 @@
         (port (open-file ".lypm-lock" "w")))
    ; TO DO 1: throw when value is a procedure or object (that results in string <...>).
    ; TO DO 2: what if there are more headers? Now I simply use "car".
-   (pretty-print (car header-props) port)
+   (pretty-print
+    (sort (car header-props)
+     (lambda (prev next)
+      (symbol<? (car prev) (car next))))
+    port)
    (close port))
 )
 
@@ -148,10 +152,10 @@
 ))
 
 
-% #(begin
-%   (lypm:rmfile "package-lypm.ily")
-%   (lypm:rmfile ".lypm-lock")
-% )
+#(begin
+  (lypm:rmfile "package-lypm.ily")
+  (lypm:rmfile ".lypm-lock")
+)
 
 % Create package-lypm.ily
 % (or recreate it if project
