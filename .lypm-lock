@@ -1,0 +1,15 @@
+((header:author . "Artur J. Dobija")
+ (header:creationDate . "Tue Dec 15 15:42:30+0100 2026")
+ (header:keywords ly-package)
+ (header:lypm-bugs . "")
+ (header:lypm-contact . "chanted.studio@arturdobija.com")
+ (header:lypm-description . "My awesome project.")
+ (header:lypm-funding . "")
+ (header:lypm-homepage . "")
+ (header:lypm-name . "ly-project-manager")
+ (header:lypm-repository
+  .
+  "https://github.com/Early-Music-Typesetting/ly-project-manager.git")
+ (header:lypm-type . "module")
+ (header:lypm-version . "0.0.0")
+ (header:subject . "LilyPond module."))
