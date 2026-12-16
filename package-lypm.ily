@@ -24,7 +24,7 @@
         (git-exists? . (assert? "git rev-parse --show-toplevel" "Git repository has not been initialized."))
         (has-committed? . (empty? "git diff HEAD --name-only" "Some changes were not commited." "Cannot run script."))
         (tests-passing? . "echo Test result verification not yet implemented.")
-        (remote-exists? . (empty? "git remote -v" "Remote repository not set." "Cannot run script."))
+        (remote-exists? . (assert? "git remote -v || exit 1" "Remote repository not set."))
         (tag-exists? . (empty? "git tag -l v\"$LYPM_VERSION\"" "The tag is already set." "Cannot run script."))
         (remote-responds? . (assert? "git ls-remote" "Remote repsitory does not respond."))
         (tag-add! . "git tag -a v\"$LYPM_VERSION\"")
