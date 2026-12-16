@@ -222,11 +222,6 @@
 ))
 
 
-% #(begin
-%   (lypm:rmfile "package-lypm.ily")
-%   (lypm:rmfile ".lypm-lock")
-% )
-
 % Create package-lypm.ily
 % (or recreate it if project
 % is already initialized).
