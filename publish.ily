@@ -167,7 +167,6 @@
     proc))
 
   (define (cmd:run cmd-alist)
-   (display cmd-alist)
    (apply (cmd:get (car cmd-alist)) (cdr cmd-alist)))
 
   (for-each
