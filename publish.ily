@@ -84,6 +84,7 @@
         (port (open-file ".lypm-lock" "w")))
    ; TO DO 1: throw when value is a procedure or object (that results in string <...>).
    ; TO DO 2: what if there are more headers? Now I simply use "car".
+   ; TO DO 3: publish-scripts do not survive pretty-printing and dissapear.
    (pretty-print
     (sort (car header-props)
      (lambda (prev next)
@@ -125,6 +126,52 @@
       (else #t)))))
 )
 
+
+#(define (lypm:header field)
+  (ly:modules-lookup (list $defaultheader) field)
+)
+
+
+#(define (lypm:publish)
+
+  (define (CMD:assert cmd msg)
+   (unless (= 0 (system cmd))
+    (lypm:err msg)))
+
+  (define (CMD:empty cmd msg-on-false msg-on-fail)
+   ;; TO DO: msg-on-fail
+   (let ((output (lypm:system cmd)))
+    (unless (string=? "" output)
+     (lypm:err msg-on-false "\n" output))))
+
+  (define CMD `(
+   (assert? . ,CMD:assert)
+   (empty? . ,CMD:empty)
+  ))
+
+  (define (cmd:get cmd)
+   (let ((proc (assq-ref CMD cmd)))
+    (unless proc (lypm:err "Wrong command: " cmd))
+    proc))
+
+  (define (cmd:run cmd-alist)
+   (display cmd-alist)
+   (apply (cmd:get (car cmd-alist)) (cdr cmd-alist)))
+
+  (for-each
+   (lambda (script)
+    (let ((name (car script))
+          (cmd (cdr script)))
+     (if (string? cmd)
+      (cmd:assert cmd (string-append "Error while executing script: " cmd))
+      (cmd:run cmd)
+     ))
+   )
+   (lypm:header 'lypm-publish))
+
+  (display "PUB")
+)
+
 #(define (lypm:update)
 
   ;; If no .lypm-lock, make it.
@@ -136,26 +183,27 @@
   (let* ((lock-curr-as-str (call-with-input-file ".lypm-lock" get-string-all))
          (lock-curr (eval-string (string-append "'" lock-curr-as-str)))
          (version-curr (assq-ref lock-curr 'header:lypm-version))
-         (version-future (ly:modules-lookup (list $defaultheader) 'lypm-version))
+         (version-future (lypm:header 'lypm-version))
          (publishable? (lypm:is-new-version? version-curr version-future)))
 
    ; (lypm:compare-versions)
    (newline)(display version-curr)
    (newline)(display version-future)
-   (newline)(display publishable?)
+   (newline)(display publishable?)(newline)
 
-   (when publishable?
-    (lypm:package->lock)
-    ;; publish
-   )
+   ; (when publishable?
+   ;  (lypm:package->lock)
+   ;  (lypm:publish)
+   ; )
+   (lypm:publish)
 
 ))
 
 
-#(begin
-  (lypm:rmfile "package-lypm.ily")
-  (lypm:rmfile ".lypm-lock")
-)
+% #(begin
+%   (lypm:rmfile "package-lypm.ily")
+%   (lypm:rmfile ".lypm-lock")
+% )
 
 % Create package-lypm.ily
 % (or recreate it if project
