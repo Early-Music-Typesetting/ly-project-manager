@@ -163,7 +163,7 @@
     (let ((name (car script))
           (cmd (cdr script)))
      (if (string? cmd)
-      (cmd:assert cmd (string-append "Error while executing script: " cmd))
+      (CMD:assert cmd (string-append "Error while executing script: " cmd))
       (cmd:run cmd)
      ))
    )
