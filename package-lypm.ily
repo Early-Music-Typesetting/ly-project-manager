@@ -15,7 +15,7 @@
     %   A version of the package.
     %   * INCREMENT TO PUBLISH *
     %
-    lypm-version = "0.0.0"
+    lypm-version = "0.1.0"
 
     %
     %
