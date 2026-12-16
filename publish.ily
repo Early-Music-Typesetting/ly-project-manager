@@ -138,7 +138,7 @@
    "Resolve header args to values within a command
     Example: echo v\"$LYPM_VERSION\" -> echo v1.1.1"
    (regexp-substitute/global #f
-    "\"\\$[A-Z_]+\"" str 'pre
+    ".+" str 'pre
     (lambda (m)
      ; (eval-string (match:substring m 1))
      (display m)
