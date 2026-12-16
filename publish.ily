@@ -134,6 +134,18 @@
 
 #(define (lypm:publish)
 
+  (define (cmd:args)
+   "Resolve header args to values within a command
+    Example: echo v\"$LYPM_VERSION\" -> echo v1.1.1"
+   (regexp-substitute/global #f
+    "\"\\$[A-Z_]+\"" str 'pre
+    (lambda (m)
+     ; (eval-string (match:substring m 1))
+     (display m)
+     (match:substring m 0)
+    ) 'post))
+
+
   (define (CMD:assert cmd msg)
    (unless (= 0 (system cmd))
     (lypm:err msg)))
