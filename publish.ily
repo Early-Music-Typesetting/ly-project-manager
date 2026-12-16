@@ -35,8 +35,8 @@
 )
 
 
-#(define (lypm:msg str)
-  (display (string-append "\n🌱 " str)))
+#(define* (lypm:msg #:rest strings)
+  (display (string-concatenate (append '("\n┌🌱─\n") strings '("\n└🌱─\n")))))
 
 
 #(define* (lypm:err #:rest strings)
@@ -134,16 +134,21 @@
 
 #(define (lypm:publish)
 
-  (define (cmd:args)
+  (define (cmd:snake->hyphens arg)
+   "Example: MY_ARG -> my-arg"
+   (regexp-substitute/global #f "_"
+    (string-downcase arg) 'pre "-" 'post))
+
+  (define (cmd:resolve-vars cmd)
    "Resolve header args to values within a command
     Example: echo v\"$LYPM_VERSION\" -> echo v1.1.1"
    (regexp-substitute/global #f
-    ".+" str 'pre
+    "\"\\$([A-Z_]+)\"" cmd 'pre
     (lambda (m)
-     ; (eval-string (match:substring m 1))
-     (display m)
-     (match:substring m 0)
-    ) 'post))
+     (let* ((arg (match:substring m 1))
+            (key (string->symbol (cmd:snake->hyphens arg)))
+            (prop (lypm:header key)))
+      (if prop prop arg))) 'post))
 
 
   (define (CMD:assert cmd msg)
@@ -156,9 +161,13 @@
     (unless (string=? "" output)
      (lypm:err msg-on-false "\n" output))))
 
+  (define (CMD:warn msg)
+   (lypm:msg "WARNING\n" msg))
+
   (define CMD `(
    (assert? . ,CMD:assert)
    (empty? . ,CMD:empty)
+   (warn! . ,CMD:warn)
   ))
 
   (define (cmd:get cmd)
@@ -167,20 +176,21 @@
     proc))
 
   (define (cmd:run cmd-alist)
-   (apply (cmd:get (car cmd-alist)) (cdr cmd-alist)))
+   (let ((name (car cmd-alist))
+         (args (cdr cmd-alist)))
+    (apply (cmd:get name) (cons (cmd:resolve-vars (car args)) (cdr args)))))
 
   (for-each
    (lambda (script)
     (let ((name (car script))
           (cmd (cdr script)))
      (if (string? cmd)
-      (CMD:assert cmd (string-append "Error while executing script: " cmd))
+      (CMD:assert (cmd:resolve-vars cmd) (string-append "Error while executing script: " cmd))
       (cmd:run cmd)
      ))
    )
    (lypm:header 'lypm-publish))
 
-  (display "PUB")
 )
 
 #(define (lypm:update)
@@ -206,6 +216,7 @@
    ;  (lypm:package->lock)
    ;  (lypm:publish)
    ; )
+   (lypm:msg "Publishing...")
    (lypm:publish)
 
 ))
