@@ -18,20 +18,6 @@
     lypm-version = "0.1.0"
 
     %
-    %
-    %
-    lypm-publish = #'(
-        (git-exists? . (assert? "git rev-parse --show-toplevel" "Git repository has not been initialized."))
-        (has-committed? . (empty? "git diff HEAD --name-only" "Some changes were not commited." "Cannot run script."))
-        (tests-passing? . (warn! "Test result verification not yet implemented."))
-        (remote-exists? . (assert? "git remote -v || exit 1" "Remote repository not set."))
-        (tag-exists? . (empty? "git tag -l v\"$LYPM_VERSION\"" "The tag is already set." "Cannot run script."))
-        (remote-responds? . (assert? "git ls-remote" "Remote repsitory does not respond."))
-        (tag-add! . "git tag -a v\"$LYPM_VERSION\"")
-        (push! . "git push && git push origin tag v\"$LYPM_VERSION\"")
-    )
-
-    %
     %   A short description of the project.
     %
     lypm-description = "Manager for project versioning, publishing and distributing written entirely in LilyPond' Guile Scheme."

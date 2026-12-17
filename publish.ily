@@ -164,6 +164,9 @@
   (define (CMD:warn msg)
    (lypm:msg "WARNING\n" msg))
 
+  ;; All commands available
+  ;; for better error handling
+  ;; inside LYPM.
   (define CMD `(
    (assert? . ,CMD:assert)
    (empty? . ,CMD:empty)
@@ -182,14 +185,13 @@
 
   (for-each
    (lambda (script)
-    (let ((name (car script))
-          (cmd (cdr script)))
-     (if (string? cmd)
-      (CMD:assert (cmd:resolve-vars cmd) (string-append "Error while executing script: " cmd))
-      (cmd:run cmd)
-     ))
-   )
-   (lypm:header 'lypm-publish))
+    (display script)
+    (if (list? script)
+     (cmd:run script)
+     (CMD:assert (cmd:resolve-vars cmd) (string-append "Error while executing script: " cmd))))
+   (eval-string
+    (string-append "'("
+     (call-with-input-file "publish-lypm.scm" get-string-all) ")")))
 
 )
 
@@ -198,6 +200,10 @@
   ;; If no .lypm-lock, make it.
   (unless (file-exists? ".lypm-lock")
    (lypm:package->lock))
+
+  ;; If no publish-lypm.scm, make it (vanilla).
+  (unless (file-exists? "publish-lypm.scm")
+   (lypm:makefile "script-templates/vanilla.scm" "publish-lypm.scm"))
 
   ;; Compare version numbers.
   ;; If everything is correct – publish.
