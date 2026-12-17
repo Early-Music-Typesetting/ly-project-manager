@@ -18,7 +18,7 @@
   .
   "https://github.com/Early-Music-Typesetting/ly-project-manager.git")
  (header:lypm-type . "module")
- (header:lypm-version . "0.0.0")
+ (header:lypm-version . "0.1.0")
  (header:subject
   .
   "Utility for LilyPond projects' versioning, publishing and distributing"))

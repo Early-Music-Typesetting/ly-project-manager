@@ -218,12 +218,11 @@
    (newline)(display version-future)
    (newline)(display publishable?)(newline)
 
-   ; (when publishable?
-   ;  (lypm:package->lock)
-   ;  (lypm:publish)
-   ; )
-   (lypm:msg "Publishing...")
-   (lypm:publish)
+   (when publishable?
+    (lypm:msg "Publishing...")
+    (lypm:publish)
+    (lypm:package->lock)
+   )
 
 ))
 
