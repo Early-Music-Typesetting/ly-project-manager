@@ -187,7 +187,7 @@
    (lambda (script)
     (if (list? script)
      (cmd:run script)
-     (CMD:assert (cmd:resolve-vars cmd) (string-append "Error while executing script: " cmd))))
+     (CMD:assert (cmd:resolve-vars script) (string-append "Error while executing script: " script))))
    (eval-string
     (string-append "'("
      (call-with-input-file "publish-lypm.scm" get-string-all) ")")))
