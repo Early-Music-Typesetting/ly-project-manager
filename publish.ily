@@ -185,7 +185,6 @@
 
   (for-each
    (lambda (script)
-    (display script)
     (if (list? script)
      (cmd:run script)
      (CMD:assert (cmd:resolve-vars cmd) (string-append "Error while executing script: " cmd))))
@@ -212,11 +211,6 @@
          (version-curr (assq-ref lock-curr 'header:lypm-version))
          (version-future (lypm:header 'lypm-version))
          (publishable? (lypm:is-new-version? version-curr version-future)))
-
-   ; (lypm:compare-versions)
-   (newline)(display version-curr)
-   (newline)(display version-future)
-   (newline)(display publishable?)(newline)
 
    (when publishable?
     (lypm:msg "Publishing...")
