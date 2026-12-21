@@ -154,6 +154,11 @@
     (unless (string=? "" output)
      (lypm:err msg-on-false "\n" output))))
 
+  (define (CMD:not-empty cmd msg-on-false msg-on-fail)
+   (let ((output (lypm:system cmd)))
+    (when (string=? "" output)
+     (lypm:err msg-on-false "\n" output))))
+
   (define (CMD:warn msg)
    (lypm:msg "WARNING\n" msg))
 
@@ -163,6 +168,7 @@
   (define CMD `(
    (assert? . ,CMD:assert)
    (empty? . ,CMD:empty)
+   (not-empty? . ,CMD:not-empty)
    (warn! . ,CMD:warn)
   ))
 
