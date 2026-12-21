@@ -8,7 +8,7 @@
 ;; Did all the tests passed?
 (warn! "Test result verification not yet implemented.")
 ;; Does remote repo exists?
-(assert? "git remote -v || exit 1" "Remote repository not set.")
+(empty? "git remote -v" "Remote repository not set." "Cannot run script.")
 ;; Does the tag already exists?
 (empty? "git tag -l v\"$LYPM_VERSION\"" "The tag is already set." "Cannot run script.")
 ;; Does the remote responds?
