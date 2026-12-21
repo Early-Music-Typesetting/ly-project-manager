@@ -117,12 +117,13 @@
    – version (with 'v' removed): e.g. 0.0.0
    – #f if no version was defined yet."
   (let* ((last-tag (lypm:system "git describe --abbrev=0 || printf \"none\""))
-         (vers (string-match "v([0-9]+\\.[0-9]+\\.[0-9]+)" last-tag)))
+         (version-matched (string-match "v([0-9]+\\.[0-9]+\\.[0-9]+)" last-tag)))
    (cond
     ((string=? last-tag "none") #f)
-    (vers (lypm:err "LYPM cannot understand version of the last git tag: " vers))
-    (else vers)))
+    ((not version-matched) (lypm:err "LYPM cannot understand version of the last git tag: " version-matched))
+    (else (match:substring version-matched 1))))
 )
+
 
 #(define (lypm:publish)
 
