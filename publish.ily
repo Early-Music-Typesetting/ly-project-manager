@@ -120,7 +120,7 @@
          (vers (string-match "v([0-9]+\\.[0-9]+\\.[0-9]+)" last-tag)))
    (cond
     ((string=? last-tag "none") #f)
-    (vers (lypm:error "LYPM cannot understand version of the last git tag: " vers))
+    (vers (lypm:err "LYPM cannot understand version of the last git tag: " vers))
     (else vers)))
 )
 
