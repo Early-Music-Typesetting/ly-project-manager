@@ -12,7 +12,7 @@
 ;; Does the tag already exists?
 (empty? "git tag -l v\"$LYPM_VERSION\"" "The tag is already set." "Cannot run script.")
 ;; Does the remote responds?
-(assert? "git ls-remote" "Remote repsitory does not respond.")
+(assert? "git ls-remote" "Remote repository does not respond.")
 ;;
 ;; 2) Publish!
 ;;
