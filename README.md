@@ -1,6 +1,6 @@
 # 🌱 LilyPond Project Manager
 
-An (unofficial) manager aiding your LilyPond project versionining, remote repo and release publishing. 
+An (unofficial) manager aiding your LilyPond  project Git versionining, publishing to remote repositories and distributing releases.
 
 ## Requirements
 
@@ -54,3 +54,20 @@ git submodule add ...
 lilypond my-entry-file.ly
 ```
 This will initiate the setup of your early project.
+
+# How LYPM uses LilyPond
+
+In this section I explain a rationale for how various LilyPond features were used to perform versioning, publishing and distributing. It is based on my research of LilyPond docs and source code.
+
+One of the goals of this project is to be as much idiomatic to LilyPond as possible. I hope this paragraph allows for a better critique of this manager's architecture.
+
+I hope such a critique finds its place in future refactors of this codebase, aligning it closer to LilyPond.
+
+Do you think you could have done it better? Please create an issue! Inside, point to the relevant places in LilyPond's docs or source code.
+
+## Header as LYPM metadata host.
+LYPM uses `\header { }` as the place to store project-related metadata.
+
+*Rationale 1:* LilyPond allows for custom properties in `\header`. In the source code, custom fields like `doctitle` or `texinfo` are employed.
+
+*Rationale 2:* LilyPond uses `\header` to define metadata for output (e.g. `subject` and `keyword` for PDF output).
