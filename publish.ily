@@ -1,10 +1,5 @@
 \version "2.24.4"
 
-%% We include what we need
-%% RELATIVELY to the directory
-%% this script is called from!
-#(ly:set-option 'relative-includes #f)
-
 
 #(use-modules (srfi srfi-19) ;; time
               (ice-9 pretty-print)
@@ -224,10 +219,18 @@
   (lypm:msg "Initializing early module project...")
   (lypm:makefile "package.template.ily" "package-lypm.ily"))
 
-%% CAUTION: including relatively! See above.
+%% We include what we need
+%% RELATIVELY to the directory
+%% this script is called from!
+#(ly:set-option 'relative-includes #f)
+
+%% CAUTION!
+%% We need to include files from the described project
+%% relatively to where the project is called from.
 \include "package-lypm.ily"
-
 #(lypm:update)
-
 % Re-attach updated project metadata.
 \include "package-lypm.ily"
+
+%% Reset to default behaviour.
+#(ly:set-option 'relative-includes #t)
