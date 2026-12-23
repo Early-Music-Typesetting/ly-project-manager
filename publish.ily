@@ -196,6 +196,7 @@
 
 )
 
+
 #(define (lypm:update)
 
   ;; If no publish-lypm.scm, make it.
@@ -212,9 +213,6 @@
 )
 
 
-% Create package-lypm.ily
-% (or recreate it if project
-% is already initialized).
 #(unless (file-exists? "package-lypm.ily")
   (lypm:msg "Initializing early module project...")
   (lypm:makefile "package.template.ily" "package-lypm.ily"))
@@ -223,14 +221,7 @@
 %% RELATIVELY to the directory
 %% this script is called from!
 #(ly:set-option 'relative-includes #f)
-
-%% CAUTION!
-%% We need to include files from the described project
-%% relatively to where the project is called from.
 \include "package-lypm.ily"
 #(lypm:update)
-% Re-attach updated project metadata.
-\include "package-lypm.ily"
-
-%% Reset to default behaviour.
+\include "package-lypm.ily" %% Re-attach updated project metadata for the rest of your project's run.
 #(ly:set-option 'relative-includes #t)
