@@ -46,34 +46,36 @@
 %% TO DO: this code should be extracted to some "utils".
 #(define* (lypm-utils:format emoji #:rest strings)
 
-  (define emoji "🌱")
+  (define (char->str char) (list->string (list char)))
 
-  (define width (or (string->number (string-delete #\newline (lypm:system "tput cols"))) 80)) ;; Currently supporting only UNIX.
+  (define WIDTH (or (string->number (string-delete #\newline (lypm:system "tput cols"))) 80)) ;; Currently supporting only UNIX.
 
-  (define* (line width str-start char-continue str-stop)
-   (define offset
-    (min (max 0 (1- width))
-         (+ (string-length (string-delete #\newline str-start))
-            (string-length (string-delete #\newline str-stop)))))
-   (string-unfold
-    (lambda (str) (= (string-length str) (- width offset 1)))
-    (lambda (str) char-continue)
-    (lambda (str) (string-append str (list->string (list char-continue))))
-    "" str-start
-    (lambda (n) str-stop)))
+  (define text (string-concatenate strings))
 
-  (string-append
-   (line width (string-append "\n╱" emoji " ") #\─ " * ╲\n")
-   (string-concatenate strings)
-   (line width (string-append "\n╲" emoji " ") #\─ " * ╱\n")))
+  (define margin (make-string (+ 2 (string-length emoji)) #\space))
+
+  (define w (- WIDTH (string-length margin)))
+
+  (fold
+   (lambda (char str)
+    (string-append str
+     (cond
+      ((< (modulo (string-length str) w)
+          (modulo (+ (string-length str) 1) w))
+       (char->str char))
+      (else (string-append (char->str #\newline) margin (string-append (char->str char))))
+    ))
+   )
+   (string-append emoji " ")
+   (string->list text)))
 
 
 #(define* (lypm:msg #:rest strings)
-  (ly:message (apply lypm-utils:format (cons "🌱" strings))))
+  (ly:message (string-append (apply lypm-utils:format (cons "🌱" strings)) "\n")))
 
 
 #(define* (lypm:err #:rest strings)
-  (ly:error (apply lypm-utils:format (cons "🥀" strings))))
+  (ly:error (string-append "\n" (apply lypm-utils:format (cons "🥀" strings)))))
 
 
 #(define (lypm:rmfile path)
