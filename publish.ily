@@ -35,18 +35,52 @@
 )
 
 
+#(define (lypm:system cmd)
+  "Perform a command and capture output."
+  (let* ((port (open-input-pipe cmd))
+         (str (get-string-all port)))
+   (close-pipe port)
+   str))
+
+
+%% TO DO: this code should be extracted to some "utils".
+#(define* (lypm-utils:format emoji #:rest strings)
+
+  (define emoji "🌱")
+
+  (define width (or (string->number (string-delete #\newline (lypm:system "tput cols"))) 80)) ;; Currently supporting only UNIX.
+
+  (define* (line width str-start char-continue str-stop)
+   (define offset
+    (min (max 0 (1- width))
+         (+ (string-length (string-delete #\newline str-start))
+            (string-length (string-delete #\newline str-stop)))))
+   (string-unfold
+    (lambda (str) (= (string-length str) (- width offset 1)))
+    (lambda (str) char-continue)
+    (lambda (str) (string-append str (list->string (list char-continue))))
+    "" str-start
+    (lambda (n) str-stop)))
+
+  (string-append
+   (line width (string-append "\n╱" emoji " ") #\─ " * ╲\n")
+   (string-concatenate strings)
+   (line width (string-append "\n╲" emoji " ") #\─ " * ╱\n")))
+
+
 #(define* (lypm:msg #:rest strings)
-  (display (string-concatenate (append '("\n┌🌱─\n") strings '("\n└🌱─\n")))))
+  (ly:message (apply lypm-utils:format (cons "🌱" strings))))
 
 
 #(define* (lypm:err #:rest strings)
-  (ly:error (string-concatenate (append '("\n┌🥀─\n") strings '("\n└🥀─\n")))))
+  (ly:error (apply lypm-utils:format (cons "🥀" strings))))
 
 
 #(define (lypm:rmfile path)
   (when (file-exists? path)
    (delete-file path)))
 
+#(lypm:msg "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.")
 
 #(define (lypm:makefile templatename path)
   "Generate a file at 'path' from a named template."
@@ -54,14 +88,6 @@
         (module-port (open-file path "a")))
    (display temp module-port)
    (close module-port)))
-
-
-#(define (lypm:system cmd)
-  "Perform a command and capture output."
-  (let* ((port (open-input-pipe cmd))
-         (str (get-string-all port)))
-   (close-pipe port)
-   str))
 
 
 #(define (lypm:git-config config)
@@ -84,9 +110,6 @@
 
   (let ((v-old (lypm:last-versioned))
         (v-new (lypm:header 'lypm-version)))
-
-   (display v-old)
-   (display (lypm:header 'lypm-version))
 
    (cond
     ((not v-old) #t)
