@@ -74,7 +74,7 @@
     ((char=? char #\space) (cons '() lines))
      (else (cons (list char) lines))))
 
-  (define (line->string)
+  (define (line->string line)
    (string-reverse (string-append MARGIN "\n" (list->string line))))
 
   (string-append emoji " "
