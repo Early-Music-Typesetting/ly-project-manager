@@ -46,28 +46,31 @@
 %% TO DO: this code should be extracted to some "utils".
 #(define* (lypm-utils:format emoji #:rest strings)
 
-  (define (char->str char) (list->string (list char)))
-
   (define WIDTH (or (string->number (string-delete #\newline (lypm:system "tput cols"))) 80)) ;; Currently supporting only UNIX.
-
   (define text (string-concatenate strings))
-
   (define margin (make-string (+ 2 (string-length emoji)) #\space))
-
   (define w (- WIDTH (string-length margin)))
 
-  (fold
-   (lambda (char str)
-    (string-append str
-     (cond
-      ((< (modulo (string-length str) w)
-          (modulo (+ (string-length str) 1) w))
-       (char->str char))
-      (else (string-append (char->str #\newline) margin (string-append (char->str char))))
-    ))
-   )
-   (string-append emoji " ")
-   (string->list text)))
+  (define msg
+   (string-concatenate
+    (map (lambda (line)
+          (string-reverse
+           (string-append margin "\n" (list->string line))))
+     (reverse
+      (fold (lambda (char lines)
+             (when (null? lines) (set! lines '(())))
+             (cond
+              ((char=? char #\newline) (cons '() lines))
+              ((< (length (car lines)) w)
+               (cons (cons char (car lines))
+                     (cdr lines)))
+              ((char=? char #\space) (cons '() lines))
+              (else (cons (list char) lines))))
+     '()
+     (string->list text))))))
+
+   (string-append emoji " " msg))
+
 
 
 #(define* (lypm:msg #:rest strings)
@@ -82,7 +85,6 @@
   (when (file-exists? path)
    (delete-file path)))
 
-#(lypm:msg "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.")
 
 #(define (lypm:makefile templatename path)
   "Generate a file at 'path' from a named template."
