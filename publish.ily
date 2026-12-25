@@ -35,12 +35,50 @@
 )
 
 
+#(define (lypm:system cmd)
+  "Perform a command and capture output."
+  (let* ((port (open-input-pipe cmd))
+         (str (get-string-all port)))
+   (close-pipe port)
+   str))
+
+
+%% TO DO: this code should be extracted to some "utils".
+#(define* (lypm-utils:format emoji #:rest strings)
+
+  (define WIDTH (or (string->number (string-delete #\newline (lypm:system "tput cols"))) 80)) ;; Currently supporting only UNIX.
+  (define text (string-concatenate strings))
+  (define margin (make-string (+ 2 (string-length emoji)) #\space))
+  (define w (- WIDTH (string-length margin)))
+
+  (define msg
+   (string-concatenate
+    (map (lambda (line)
+          (string-reverse
+           (string-append margin "\n" (list->string line))))
+     (reverse
+      (fold (lambda (char lines)
+             (when (null? lines) (set! lines '(())))
+             (cond
+              ((char=? char #\newline) (cons '() lines))
+              ((< (length (car lines)) w)
+               (cons (cons char (car lines))
+                     (cdr lines)))
+              ((char=? char #\space) (cons '() lines))
+              (else (cons (list char) lines))))
+     '()
+     (string->list text))))))
+
+   (string-append emoji " " msg))
+
+
+
 #(define* (lypm:msg #:rest strings)
-  (display (string-concatenate (append '("\n┌🌱─\n") strings '("\n└🌱─\n")))))
+  (ly:message (string-append (apply lypm-utils:format (cons "🌱" strings)) "\n")))
 
 
 #(define* (lypm:err #:rest strings)
-  (ly:error (string-concatenate (append '("\n┌🥀─\n") strings '("\n└🥀─\n")))))
+  (ly:error (string-append "\n" (apply lypm-utils:format (cons "🥀" strings)))))
 
 
 #(define (lypm:rmfile path)
@@ -54,14 +92,6 @@
         (module-port (open-file path "a")))
    (display temp module-port)
    (close module-port)))
-
-
-#(define (lypm:system cmd)
-  "Perform a command and capture output."
-  (let* ((port (open-input-pipe cmd))
-         (str (get-string-all port)))
-   (close-pipe port)
-   str))
 
 
 #(define (lypm:git-config config)
@@ -84,9 +114,6 @@
 
   (let ((v-old (lypm:last-versioned))
         (v-new (lypm:header 'lypm-version)))
-
-   (display v-old)
-   (display (lypm:header 'lypm-version))
 
    (cond
     ((not v-old) #t)
@@ -196,6 +223,7 @@
 
 )
 
+
 #(define (lypm:update)
 
   ;; If no publish-lypm.scm, make it.
@@ -212,9 +240,6 @@
 )
 
 
-% Create package-lypm.ily
-% (or recreate it if project
-% is already initialized).
 #(unless (file-exists? "package-lypm.ily")
   (lypm:msg "Initializing early module project...")
   (lypm:makefile "package.template.ily" "package-lypm.ily"))
@@ -223,14 +248,7 @@
 %% RELATIVELY to the directory
 %% this script is called from!
 #(ly:set-option 'relative-includes #f)
-
-%% CAUTION!
-%% We need to include files from the described project
-%% relatively to where the project is called from.
 \include "package-lypm.ily"
 #(lypm:update)
-% Re-attach updated project metadata.
-\include "package-lypm.ily"
-
-%% Reset to default behaviour.
+\include "package-lypm.ily" %% Re-attach updated project metadata for the rest of your project's run.
 #(ly:set-option 'relative-includes #t)
