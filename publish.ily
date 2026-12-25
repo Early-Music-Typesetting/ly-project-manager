@@ -7,9 +7,12 @@
               (ice-9 textual-ports)
               (ice-9 regex))
 
+%% TO DO: move it into a separate module!
+#(use-modules (srfi srfi-64))
 
-#(define (lypm:template name)
-  "Return template named 'name' and return it as a string.
+
+#(define (lypm:template template-path)
+  "Return template by path and return it as a string.
    The template uses {{ }} moustache-like notation for all
    replacable project data."
 
@@ -18,21 +21,26 @@
          (dir (dirname (current-filename))))
     (string-append dir sep fn)))
 
-  (define (remove-comments str)
-   (regexp-substitute/global #f
-    "%%\\{\\{ [^\n]+\n" str
-    'pre "" 'post))
+  (define file (call-with-input-file (get-path template-path) get-string-all))
 
-  (define (resolve-moustache str)
-   (regexp-substitute/global #f
-    "\\{\\{([^\\}]{2,}+)\\}\\}" str
-    'pre (lambda (m) (eval-string (match:substring m 1))) 'post))
-
-  (resolve-moustache
-   (remove-comments
-    (call-with-input-file (get-path name) get-string-all)))
+  (regexp-substitute/global #f
+   "\\{\\{([^\\}]{2,}+)\\}\\}"
+   file 'pre
+   (lambda (m) (eval-string (match:substring m 1))) 'post)
 
 )
+
+%% TO DO: move srfi-64 to lilypond like this:
+% \testBegin "lypm:template"
+%  \testEqual
+% \testEnd "lypm:template"
+
+#(test-begin "lypm:template" 1)
+ % TO DO: change stub's file content to: "1 {{(+ 1 1)}} {3} {{{4}}}"
+ % and the expected result to: "1 2 {3} {{4}}\n"
+ % Do it AFTER refactoring regex to ly:regex.
+ #(test-equal "Moustache resolves and evaluates scheme code." "1 2 {3}\n" (lypm:template "tests/stubs/moustache-resolves.template"))
+#(test-end "lypm:template")
 
 
 #(define (lypm:system cmd)
@@ -43,34 +51,48 @@
    str))
 
 
+#(test-begin "lypm:system" 1)
+ #(test-equal "Terminal responds." "test\n" (lypm:system "echo test"))
+#(test-end "lypm:system")
+
+
 %% TO DO: this code should be extracted to some "utils".
 #(define* (lypm-utils:format emoji #:rest strings)
 
   (define WIDTH (or (string->number (string-delete #\newline (lypm:system "tput cols"))) 80)) ;; Currently supporting only UNIX.
-  (define text (string-concatenate strings))
-  (define margin (make-string (+ 2 (string-length emoji)) #\space))
-  (define w (- WIDTH (string-length margin)))
+  (define TEXT (string-concatenate strings))
+  (define MARGIN (make-string (+ 2 (string-length emoji)) #\space))
+  (define W (- WIDTH (string-length MARGIN)))
 
-  (define msg
+  (define (fill-lines char lines)
+   (when (null? lines) (set! lines '(())))
+   (cond
+    ((char=? char #\newline) (cons '() lines))
+    ((< (length (car lines)) W)
+     (cons (cons char (car lines))
+           (cdr lines)))
+    ((char=? char #\space) (cons '() lines))
+     (else (cons (list char) lines))))
+
+  (define (line->string)
+   (string-reverse (string-append MARGIN "\n" (list->string line))))
+
+  (string-append emoji " "
    (string-concatenate
-    (map (lambda (line)
-          (string-reverse
-           (string-append margin "\n" (list->string line))))
-     (reverse
-      (fold (lambda (char lines)
-             (when (null? lines) (set! lines '(())))
-             (cond
-              ((char=? char #\newline) (cons '() lines))
-              ((< (length (car lines)) w)
-               (cons (cons char (car lines))
-                     (cdr lines)))
-              ((char=? char #\space) (cons '() lines))
-              (else (cons (list char) lines))))
-     '()
-     (string->list text))))))
+    (map line->string
+     (reverse (fold fill-lines '() (string->list TEXT)))))))
 
-   (string-append emoji " " msg))
 
+#(test-begin "lypm-utils:format" 1)
+ #(let ((lypm-utils:format-TEST-STR-SIMPLE (make-string 1000 #\a)))
+   (test-equal "Correct linebreak" (string-append "🌱 " lypm-utils:format-TEST-STR-SIMPLE)
+    ;; Format and then return inserted spaces by hand.
+    (regexp-substitute/global #f "\n   "
+     (lypm-utils:format "🌱" lypm-utils:format-TEST-STR-SIMPLE) 'pre
+     "" 'post)))
+%% TO DO: more tests for each subroutine:
+%% – removal of space after linebreak
+#(test-end "lypm-utils:format")
 
 
 #(define* (lypm:msg #:rest strings)
@@ -81,17 +103,21 @@
   (ly:error (string-append "\n" (apply lypm-utils:format (cons "🥀" strings)))))
 
 
-#(define (lypm:rmfile path)
-  (when (file-exists? path)
-   (delete-file path)))
-
-
 #(define (lypm:makefile templatename path)
   "Generate a file at 'path' from a named template."
   (let ((temp (lypm:template templatename))
         (module-port (open-file path "a")))
    (display temp module-port)
    (close module-port)))
+
+
+#(test-begin "lypm:makefile")
+  #(test-assert "File created from template."
+    (let ((fn "TEST_STUB_LYPM_MAKEFILE.ily"))
+     (lypm:makefile "package-lypm.ily" fn)
+     (delete-file fn)
+     #t))
+#(test-end "lypm:makefile")
 
 
 #(define (lypm:git-config config)
@@ -239,6 +265,8 @@
 
 )
 
+%% TO DO: deprecate usage of this script during including.
+%% Create "\publish", "\dist" etc. that should be included at the end of the script.
 
 #(unless (file-exists? "package-lypm.ily")
   (lypm:msg "Initializing early module project...")
