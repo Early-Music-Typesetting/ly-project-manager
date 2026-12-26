@@ -50,7 +50,6 @@
    (close-pipe port)
    str))
 
-
 #(test-begin "lypm:system" 1)
  #(test-equal "Terminal responds." "test\n" (lypm:system "echo test"))
 #(test-end "lypm:system")
@@ -82,7 +81,6 @@
     (map line->string
      (reverse (fold fill-lines '() (string->list TEXT)))))))
 
-
 #(test-begin "lypm-utils:format" 1)
  #(let ((lypm-utils:format-TEST-STR-SIMPLE (make-string 1000 #\a)))
    (test-equal "Correct linebreak" (string-append "🌱 " lypm-utils:format-TEST-STR-SIMPLE)
@@ -109,7 +107,6 @@
         (module-port (open-file path "a")))
    (display temp module-port)
    (close module-port)))
-
 
 #(test-begin "lypm:makefile")
   #(test-assert "File created from template."
