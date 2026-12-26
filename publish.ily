@@ -50,7 +50,6 @@
    (close-pipe port)
    str))
 
-
 #(test-begin "lypm:system" 1)
  #(test-equal "Terminal responds." "test\n" (lypm:system "echo test"))
 #(test-end "lypm:system")
@@ -82,7 +81,6 @@
     (map line->string
      (reverse (fold fill-lines '() (string->list TEXT)))))))
 
-
 #(test-begin "lypm-utils:format" 1)
  #(let ((lypm-utils:format-TEST-STR-SIMPLE (make-string 1000 #\a)))
    (test-equal "Correct linebreak" (string-append "🌱 " lypm-utils:format-TEST-STR-SIMPLE)
@@ -100,7 +98,7 @@
 
 
 #(define* (lypm:err #:rest strings)
-  (ly:error (string-append "\n" (apply lypm-utils:format (cons "🥀" strings)))))
+  (error (string-append "\n" (apply lypm-utils:format (cons "🥀" strings)))))
 
 
 #(define (lypm:makefile templatename path)
@@ -109,7 +107,6 @@
         (module-port (open-file path "a")))
    (display temp module-port)
    (close module-port)))
-
 
 #(test-begin "lypm:makefile")
   #(test-assert "File created from template."
@@ -121,14 +118,18 @@
 
 
 #(define (lypm:git-config config)
-  "Find git config info by name. Somewhat gimmicky.
-   PROBLEM: stderr is not caught by port inside lypm:system."
+  "Find git config info by name. Return a _raw_ string (supplied with parentheses)."
+  ;; Note: parentheses are yoused inside templates.
   (let ((str (lypm:system (string-append "git config --get " config))))
    (regexp-substitute/global #f "\n"
     (string-append "\"" str "\"") 'pre "" 'post)))
 
+#(test-begin "lypm:git-config")
+  #(test-equal "Adds parentheses and removes trailing newline." "\"origin\"" (lypm:git-config "branch.main.remote"))
+#(test-end "lypm:git-config")
 
-#(define (lypm:is-new-version?)
+
+#(define (lypm:is-new-version? v-old v-new)
   "Returns:
    - #f if the version is the same.
    - #t if version incremented correctly
@@ -138,13 +139,10 @@
   (define (version->list str)
    (map string->number (string-split str #\.)))
 
-  (let ((v-old (lypm:last-versioned))
-        (v-new (lypm:header 'lypm-version)))
-
-   (cond
-    ((not v-old) #t)
-    ((string=? v-old v-new) #f)
-    (else
+  (cond
+   ((not v-old) #t)
+   ((string=? v-old v-new) #f)
+   (else
      (let loop ((old (version->list v-old))
                 (new (version->list v-new)))
       (when (null? old) (lypm:err "Early project current version was malformed (must be MAJOR.MINOR.PATCH): " v-old))
@@ -156,8 +154,31 @@
         ((= o n) (loop (cdr old) (cdr new)))
         ((not (= o (1- n))) (lypm:err "Version must increase incrementally (\"" v-old "\" jumped to \"" v-new "\")."))
         ((not (= 0 (apply + (cdr new)))) (lypm:err "Increased version must reset all minor version numbers to 0 (\"" v-old "\" can't be followed by \"" v-new "\")."))
-        (else #t)))))))
+        (else #t))))))
 )
+
+#(test-begin "lypm:is-new-version?")
+  #(test-group "Basic behaviour."
+    (test-equal "False on no version change." #f (lypm:is-new-version?  "1.1.1" "1.1.1"))
+    (test-equal "True if patch number incremented correctly" #t (lypm:is-new-version?  "1.1.1" "1.1.2"))
+    (test-equal "True if minor number incremented correclty" #t (lypm:is-new-version?  "1.1.1" "1.2.0"))
+    (test-equal "True if major number incremented correclty" #t (lypm:is-new-version?  "1.1.1" "2.0.0")))
+   #(test-group "Incorrect version."
+     (map (lambda (test)
+           (test-error (car test)
+            (lypm:is-new-version?  "1.1.1" (cdr test))))
+      '(("Decremented patch number" . "1.1.0")
+        ("Decremented minor number" . "1.0.1")
+        ("Decremented major number" . "0.1.1")
+        ("Patch number not reseted" . "1.2.1")
+        ("Major number not reseted" . "2.0.1")
+        ("Major number not reseted" . "2.1.0")
+        ("Major number not reseted" . "2.1.1")
+        ("Too short" . "1.1")
+        ("Too long" . "1.1.1.1")
+       )
+    ))
+#(test-end "lypm:is-new-version?")
 
 
 #(define (lypm:header field)
@@ -173,7 +194,7 @@
    – version (with 'v' removed): e.g. 0.0.0
    – #f if no version was defined yet."
   (let* ((last-tag (lypm:system "git describe --abbrev=0 || printf \"none\""))
-         (version-matched (string-match "v([0-9]+\\.[0-9]+\\.[0-9]+)" last-tag)))
+         (version-matched (string-match "v(([0-9]|[1-9][0-9]+)\\.([0-9]|[1-9][0-9]+)\\.([0-9]|[1-9][0-9]+))" last-tag)))
    (cond
     ((string=? last-tag "none") #f)
     ((not version-matched) (lypm:err "LYPM cannot understand version of the last git tag: " version-matched))
@@ -258,7 +279,9 @@
 
   ;; Compare version numbers.
   ;; If everything is correct – publish.
-  (when (lypm:is-new-version?)
+  (when (lypm:is-new-version?
+         (lypm:last-versioned)
+         (lypm:header 'lypm-version))
    (lypm:msg "Publishing...")
    (lypm:publish)
   )
